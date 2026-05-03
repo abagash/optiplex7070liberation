@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OptiPlex 7070: BIOS Liberation Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --border: #1e2330;
+    --accent: #00ff88;
+    --accent2: #ff3c3c;
+    --accent3: #ffc107;
+    --text: #c8d0e0;
+    --text-dim: #5a6480;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+    --condensed: 'Barlow Condensed', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -10%;
+    width: 60%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(0,255,136,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .header-tag::before {
+    content: '';
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--condensed);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  h1 span {
+    color: var(--accent2);
+  }
+
+  .subtitle {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    max-width: 60ch;
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .battle-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-value {
+    font-family: var(--condensed);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+
+  .warning-banner {
+    background: rgba(255,60,60,0.06);
+    border: 1px solid rgba(255,60,60,0.3);
+    border-left: 4px solid var(--accent2);
+    padding: 1rem 1.25rem;
+    margin-bottom: 3rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #ff8080;
+  }
+
+  .warning-banner strong {
+    color: var(--accent2);
+    display: block;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .step {
+    margin-bottom: 3.5rem;
+    position: relative;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .step-number {
+    font-family: var(--condensed);
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 0.85;
+    color: var(--border);
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .step-title-block h2 {
+    font-family: var(--condensed);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .step-title-block .step-subtitle {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-top: 0.2rem;
+  }
+
+  .step-body {
+    padding-left: 0;
+  }
+
+  p {
+    color: var(--text);
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+
+  /* Code blocks */
+  pre {
+    background: #0d0f14;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--accent);
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    position: relative;
+  }
+
+  pre::before {
+    content: 'CMD';
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+  }
+
+  /* Inline code */
+  code {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--accent3);
+    background: rgba(255,193,7,0.08);
+    padding: 0.1em 0.4em;
+    border-radius: 2px;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Lists */
+  ol, ul {
+    padding-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  li {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  li strong {
+    color: #fff;
+  }
+
+  /* Info boxes */
+  .info-box {
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+  }
+
+  .info-box .label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .warn-box {
+    background: rgba(255,193,7,0.04);
+    border: 1px solid rgba(255,193,7,0.2);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+  }
+
+  .warn-box .label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent3);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  /* What you need list */
+  .needs-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .needs-list li {
+    padding: 0.4rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .needs-list li:last-child {
+    border-bottom: none;
+  }
+
+  .needs-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  /* CCTK command table */
+  .cmd-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.85rem;
+  }
+
+  .cmd-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-align: left;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cmd-table td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .cmd-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cmd-table td:first-child {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cmd-table td:last-child {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  .cmd-table tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .footer-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .footer-text {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .footer-text a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .step:nth-child(1) { animation-delay: 0.1s; }
+  .step:nth-child(2) { animation-delay: 0.2s; }
+  .step:nth-child(3) { animation-delay: 0.3s; }
+  .step:nth-child(4) { animation-delay: 0.4s; }
+  .step:nth-child(5) { animation-delay: 0.5s; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .step-number { font-size: 3rem; }
+    .battle-stats { gap: 1.5rem; }
+    .cmd-table { font-size: 0.75rem; }
+    .cmd-table td:first-child { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Field Guide // Hardware Liberation</div>
+  <h1>Dell OptiPlex 7070<br><span>Black Screen</span> Survival Guide</h1>
+  <p class="subtitle">Forged in the fires of a 35-hour battle. For anyone facing an OptiPlex 7070 that powers on with a solid white LED but refuses to show the BIOS, POST screen, or respond to F2/F12.</p>
+  <div class="battle-stats">
+    <div class="stat">
+      <span class="stat-value">35</span>
+      <span class="stat-label">Hours in battle</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">4</span>
+      <span class="stat-label">Attack vectors</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">1</span>
+      <span class="stat-label">Machine liberated</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="warning-banner">
+    <strong>⚠ Conditions this guide addresses</strong>
+    Machine powers on. Solid white LED. Fans spin. No display. F2/F12 do nothing. Windows Advanced Startup leads to black screen. You cannot see the BIOS at all.
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">01</div>
+      <div class="step-title-block">
+        <h2>The Jumper Ritual</h2>
+        <div class="step-subtitle">Clear the CMOS password &amp; hardware lock</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>If the machine power-cycles immediately on plug-in, or nothing responds, this is your starting point. Locate the <strong>PSWD</strong> and <strong>RTCRST</strong> jumper pins on the motherboard.</p>
+
+      <ol>
+        <li>Disconnect the power cable completely.</li>
+        <li>Remove the CMOS coin battery (CR2032).</li>
+        <li>Move the jumper cap from <strong>PSWD</strong> to <strong>RTCRST</strong>. On 3-pin blocks, move from pins 1–2 to pins 2–3.</li>
+        <li>Wait 30 seconds.</li>
+        <li>Move the jumper back to its original PSWD position.</li>
+        <li>Reinsert the CMOS battery, reconnect power, attempt to boot.</li>
+      </ol>
+
+      <div class="warn-box">
+        <span class="label">⚡ If the machine auto-starts and loops immediately on plug-in</span>
+        The jumper is still in the RTCRST (clear) position. Move it back to PSWD. The machine will settle.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">02</div>
+      <div class="step-title-block">
+        <h2>Blind BIOS Recovery</h2>
+        <div class="step-subtitle">Flash the firmware when the screen won't show</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>If the jumper didn't restore video, the BIOS firmware may be corrupted or a security lockout is preventing display. The Ctrl+Esc recovery method can run completely blind.</p>
+
+      <p><strong>What you need:</strong></p>
+      <ul class="needs-list">
+        <li>A working computer with internet access</li>
+        <li>A USB drive formatted to FAT32</li>
+        <li>The BIOS Recovery Image File for the OptiPlex 7070 from Dell Support (use your Service Tag). Download the file that comes as <code>BIOS_IMG.rcv</code> — not the <code>.exe</code></li>
+      </ul>
+
+      <div class="warn-box">
+        <span class="label">🍎 Mac users — renaming the file</span>
+        If you only get the <code>.exe</code>, open Finder → Settings → Advanced → enable "Show all filename extensions". Then rename the entire filename including extension to <code>BIOS_IMG.rcv</code> and confirm the extension change. Or use Terminal: <code>mv filename.exe /path/to/usb/BIOS_IMG.rcv</code>
+      </div>
+
+      <ol>
+        <li>Place <code>BIOS_IMG.rcv</code> directly on the root of the FAT32 USB drive (not inside any folder).</li>
+        <li>Power off the OptiPlex. Insert the USB into a rear port.</li>
+        <li>Press and hold <strong>Ctrl + Esc</strong>, then press the power button. Keep holding until the USB LED flickers or the screen wakes. Up to 15 seconds.</li>
+        <li>If the recovery screen appears, follow the prompts. If the screen stays black but the USB LED keeps flickering, let it run for 10–15 minutes. The recovery runs blind.</li>
+        <li>After rebooting, you may see the Dell logo or boot directly into Windows.</li>
+      </ol>
+
+      <div class="info-box">
+        <span class="label">ℹ BIOS version stepping</span>
+        If you're on a very old BIOS version (earlier than 1.3.1), you may need to flash to 1.3.1 first before jumping to the latest version. Dell's support page will warn you if this applies to your Service Tag.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">03</div>
+      <div class="step-title-block">
+        <h2>Windows as a Weapon</h2>
+        <div class="step-subtitle">Dell Command | Configure (CCTK) — your backdoor to the BIOS</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>If Windows boots but the BIOS is still invisible — even via Shift+Restart → UEFI Firmware Settings — the machine likely has <strong>Admin Setup Lockout</strong> enabled and <strong>Full Screen Logo</strong> suppressed. CCTK lets you change BIOS settings directly from Windows without ever seeing the BIOS screen.</p>
+
+      <p>Download <strong>Dell Command | Configure</strong> from Dell Support for the OptiPlex 7070. Open an Administrator Command Prompt and navigate to:</p>
+
+      <pre><code>cd "C:\Program Files (x86)\Dell\Command Configure\x86_64"</code></pre>
+
+      <p>Then run these commands in order:</p>
+
+      <table class="cmd-table">
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>cctk --adminsetuplockout=Disabled</td>
+            <td>Removes the lock preventing BIOS access. A clean prompt return = success.</td>
+          </tr>
+          <tr>
+            <td>cctk --Absolute</td>
+            <td>Check if anti-theft module is active. If "Enabled", run the next command.</td>
+          </tr>
+          <tr>
+            <td>cctk --Absolute=PermanentlyDisabled</td>
+            <td>Permanently disables Absolute/Computrace. This cannot be reversed.</td>
+          </tr>
+          <tr>
+            <td>cctk --FullScreenLogo=Enabled</td>
+            <td>Forces the BIOS to show the Dell logo during POST.</td>
+          </tr>
+          <tr>
+            <td>cctk --ExtPostTime=10</td>
+            <td>Adds a 10-second delay at startup so your monitor has time to wake up.</td>
+          </tr>
+          <tr>
+            <td>cctk --PrimaryVideoSlot=Onboard</td>
+            <td>Forces video output to the motherboard ports. Try Auto if this errors.</td>
+          </tr>
+          <tr>
+            <td>cctk --SataOperation=AHCI</td>
+            <td>Required before installing Linux. Ubuntu won't see drives in RAID mode.</td>
+          </tr>
+          <tr>
+            <td>cctk --SecureBoot=Disabled</td>
+            <td>Required if you're installing Ubuntu or other Linux distributions.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>After running these, do a full shutdown. Unplug the power cable for 30 seconds. Reconnect and power on. You should now see the Dell logo and be able to press F2.</p>
+
+      <div class="warn-box">
+        <span class="label">⚠ If CCTK throws an access/permissions error</span>
+        Run these in an elevated Administrator command prompt to reclaim access, then retry:
+        <pre style="margin-top: 0.75rem;"><code>takeown /F "C:\Program Files (x86)\Dell\Command Configure" /R /D Y
+icacls "C:\Program Files (x86)\Dell\Command Configure" /grant %username%:F /T</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">04</div>
+      <div class="step-title-block">
+        <h2>The DisplayPort Curse</h2>
+        <div class="step-subtitle">When the monitor is the real enemy</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>If you've done everything above and the screen is still black during POST, your monitor may be rejecting the BIOS's basic video signal. The OptiPlex 7070 uses DisplayPort and HDMI — both digital — and the handshake can fail during early boot.</p>
+
+      <p><strong>Try this exact power-on sequence:</strong></p>
+
+      <ol>
+        <li>Disconnect the power cable from the PC.</li>
+        <li>Turn your monitor on and ensure it's fully awake — not in standby.</li>
+        <li>Wait 10 seconds.</li>
+        <li>Reconnect the power cable to the PC and power on immediately.</li>
+      </ol>
+
+      <p>The monitor needs to be actively listening on the port before the PC sends its first signal. On high-refresh monitors (144Hz, 240Hz), this is especially common — the BIOS outputs a basic 60Hz signal that the monitor rejects.</p>
+
+      <div class="info-box">
+        <span class="label">💡 If you have a different monitor available</span>
+        Try it. Even a cheap old 1080p monitor with HDMI can confirm whether the issue is your primary monitor's handshake behaviour versus something else entirely.
+      </div>
+
+      <div class="warn-box">
+        <span class="label">⚠ No VGA port on the 7070</span>
+        The OptiPlex 7070 ships with two DisplayPorts as standard. A VGA module exists as an optional rear port but is rarely present on refurbished units. Don't count on it being there.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">05</div>
+      <div class="step-title-block">
+        <h2>When to Return It</h2>
+        <div class="step-subtitle">Knowing when the machine has beaten you — and what to do</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>If Windows boots but requires a BIOS recovery USB just to find its own internal drive — that's not a configuration issue. That's a defective machine. You are not obligated to keep fighting it.</p>
+
+      <p>Under <strong>Australian Consumer Law</strong>, any second-hand goods sold by a business must be of acceptable quality — fit for purpose, free from defects. An inaccessible BIOS is a hidden defect. The seller cannot dodge this with a "sold as is" policy.</p>
+
+      <p>When contacting the seller, document clearly:</p>
+
+      <ul>
+        <li>BIOS inaccessible from day one via F2, F12, and Windows Advanced Startup</li>
+        <li>Diagnosed as Admin Setup Lockout and enterprise security configuration</li>
+        <li>Attempted CCTK remediation — Admin Setup Lockout disabled, Absolute disabled, display settings adjusted</li>
+        <li>Machine requires BIOS recovery USB to locate internal drive on each boot</li>
+        <li>Requesting full refund under ACL acceptable quality guarantee</li>
+      </ul>
+
+      <div class="info-box">
+        <span class="label">✓ Before returning — protect your data</span>
+        Remove the M.2 drive physically before returning the machine. One screw. Your data stays with you, no software wipe required.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-badge">BATTLE-TESTED // BLACKHEATH, NSW // 2026</div>
+  <p class="footer-text">
+    This guide was forged across 35 hours of combat with a locked-down enterprise OptiPlex.<br>
+    It exists so the next person doesn't have to start from zero.<br><br>
+    Share freely. No permission needed.<br>
+    If this saved you, pay it forward on <a href="https://reddit.com/r/homelab">r/homelab</a> or <a href="https://reddit.com/r/selfhosted">r/selfhosted</a>.
+  </p>
+</footer>
+
+</body>
+</html>
